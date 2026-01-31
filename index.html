@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Pulse | Live Data</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Pulse Live Dashboard</h1>
+        
+        <div class="card">
+            <h3>Bitcoin (USD)</h3>
+            <p id="btc-price">Waiting for data...</p>
+        </div>
+        
+        <div id="status">Status: <span id="status-text">Connecting...</span></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        const socket = io('http://localhost:3000'); // Explicitly point to your server
+        const priceElement = document.getElementById('btc-price');
+        const statusText = document.getElementById('status-text');
+        let lastPrice = 0; 
+
+        socket.on('connect', () => {
+            statusText.innerText = "Live";
+            statusText.style.color = "#22c55e";
+        });
+
+        socket.on('pulse-update', (data) => {
+            const currentPrice = data.bitcoin;
+            priceElement.innerText = `$${currentPrice.toLocaleString()}`;
+
+            if (lastPrice !== 0) {
+                priceElement.className = currentPrice > lastPrice ? 'price-up' : 'price-down';
+            }
+            lastPrice = currentPrice;
+        });
+
+        socket.on('connect_error', (err) => {
+            statusText.innerText = "Disconnected (Check Terminal)";
+            statusText.style.color = "#ef4444";
+        });
+    </script>
+</body>
+</html>
